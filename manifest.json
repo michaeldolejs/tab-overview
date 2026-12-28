@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Overview",
+  "version": "1.2.0",
+  "description": "A thumbnail grid of all your open tabs.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabs", "tabGroups", "favicon", "unlimitedStorage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Tab Overview" },
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+E", "mac": "Command+Shift+E" }
+    }
+  }
+}
