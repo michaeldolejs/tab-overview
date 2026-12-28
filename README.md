@@ -1,3 +1,5 @@
+![Tab Overview](docs/cover.png)
+
 # Tab Overview
 
 A Chrome extension that shows all your open tabs as a grid of thumbnails, like Safari's Tab Overview.
