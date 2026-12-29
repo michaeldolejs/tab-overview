@@ -37,6 +37,15 @@ async function shoot(windowId) {
   chrome.runtime.sendMessage({ thumb: tab.url }).catch(() => {});   // fails when no overview is open
 }
 
+// Moving tabs in from another window can activate one of them. The overview asks
+// to stay open meanwhile and then brings itself back to the front.
+let holdUntil = 0;
+chrome.runtime.onMessage.addListener(({ hold }, sender, reply) => {
+  if (hold === undefined) return;
+  holdUntil = hold ? Date.now() + 3000 : 0;
+  reply(true);
+});
+
 const timers = new Map();
 function schedule(windowId, ms = 500) {
   clearTimeout(timers.get(windowId));
@@ -46,6 +55,7 @@ function schedule(windowId, ms = 500) {
 chrome.tabs.onActivated.addListener(async ({ tabId, windowId }) => {
   schedule(windowId);
   // The overview closes itself once another tab is activated.
+  if (Date.now() < holdUntil) return;
   for (const t of await chrome.tabs.query({ windowId })) {
     if (t.id !== tabId && isOverview(t)) chrome.tabs.remove(t.id).catch(() => {});
   }
