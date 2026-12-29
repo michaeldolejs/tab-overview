@@ -73,7 +73,7 @@ chrome.action.onClicked.addListener(async tab => {
   await chrome.tabs.create({ windowId: tab.windowId, index: tab.index + 1, url: `${PAGE}?from=${tab.id}` });
 });
 
-// Self-update: the unpacked folder is synced by Dropbox. When its manifest has
+// Self-update: the unpacked folder can be a synced one. When its manifest has
 // a different version than the running one, reload the extension from disk.
 async function selfUpdate() {
   const disk = await (await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' })).json();
