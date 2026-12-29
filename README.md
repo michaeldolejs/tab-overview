@@ -2,7 +2,7 @@
 
 # Tab Overview
 
-A Chrome extension that shows all your open tabs as a grid of thumbnails, like Safari's Tab Overview.
+A Chrome extension that shows all your open tabs as a grid of thumbnails.
 
 - Open or close it with the toolbar icon or `Cmd+Shift+E` (change it at `chrome://extensions/shortcuts`).
 - Click a tab to switch to it, or use the arrow keys and `Enter`. `Esc` goes back.
