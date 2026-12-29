@@ -12,9 +12,8 @@ header {
   position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
   padding: 16px 32px; background: var(--bg);
 }
-#left { position: absolute; left: 32px; display: flex; align-items: center; gap: 16px; }
 #groups {
-  display: flex; align-items: center; gap: 8px;
+  position: absolute; left: 32px; display: flex; align-items: center; gap: 8px;
   padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
 }
 #groups[hidden] { display: none; }
@@ -71,46 +70,3 @@ section + section { margin-top: 32px; }
 [data-color=purple] { --group: light-dark(#a142f4, #c58af9); }
 [data-color=cyan] { --group: light-dark(#007b83, #78d9ec); }
 [data-color=orange] { --group: light-dark(#c4500a, #fcad70); }
-
-/* Manage groups */
-#manage { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
-#manage[aria-pressed=true] { background: var(--accent); color: light-dark(#fff, #1b1b1d); }
-#manage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#notice { margin: 0 32px 8px; padding: 8px 12px; border-radius: 8px; background: var(--card); }
-.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 16px; align-items: start; }
-.board + h2 { margin-top: 32px; }
-.board button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.board button:focus-visible, .menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.board-card:not([data-color]) { --group: var(--dim); }
-.board-card { min-width: 0; padding: 8px; border-radius: 12px; background: color-mix(in srgb, var(--group) 14%, var(--card)); }
-.board-card.loose { background: var(--card); }
-.board-card.new { display: grid; place-items: center; min-height: 96px; padding: 16px; background: none; border: 1px dashed var(--dim); color: var(--dim); text-align: center; }
-.board-card.over { outline: 2px solid var(--accent); }
-.head { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 4px; }
-.grip { color: var(--dim); cursor: grab; }
-.dot { flex: none; width: 16px; height: 16px; padding: 0; border-radius: 50%; }
-.board .dot { background: var(--group); }
-.rename, .closed-name { flex: 1; min-width: 0; padding: 4px; font: inherit; font-weight: 600; }
-.closed-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rename { border: 0; border-radius: 6px; background: none; color: inherit; text-overflow: ellipsis; }
-.rename:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
-.rename:focus { outline: 2px solid var(--accent); background: var(--card); }
-.more { width: 28px; height: 28px; padding: 0; border-radius: 6px; }
-.where { padding: 0 8px 4px; color: var(--dim); }
-.rows { max-height: 264px; overflow-y: auto; }
-.row { display: flex; align-items: center; border-radius: 6px; }
-.row:hover, .more:hover, .item:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
-.row.selected { box-shadow: inset 0 0 0 2px var(--accent); }
-.row.picked { background: color-mix(in srgb, var(--accent) 28%, transparent); }
-.row-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; text-align: left; }
-.row-open img { width: 16px; height: 16px; flex: none; }
-.row-open span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.board .row-close { width: 28px; height: 28px; padding: 0; color: var(--dim); opacity: 0; }
-.row:hover .row-close, .row-close:focus-visible { opacity: 1; }
-.actions { display: flex; gap: 4px; padding-top: 8px; }
-.item { padding: 6px 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.menu { position: fixed; inset: auto; margin: 0; padding: 4px; border: 0; border-radius: 10px; background: var(--card); color: var(--text); box-shadow: 0 4px 24px #0005; }
-.menu .item { display: block; width: 100%; }
-.swatches { display: flex; gap: 8px; padding: 8px; }
-.swatch { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: var(--group); cursor: pointer; }
-.menu .swatch[aria-pressed=true], .menu .swatch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

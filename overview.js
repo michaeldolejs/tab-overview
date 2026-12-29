@@ -1,6 +1,4 @@
 import { getThumb, prune } from './store.js';
-import { el, plain, icon, tabCount } from './ui.js';
-import { createBoard } from './board.js';
 
 const PAGE = chrome.runtime.getURL('overview.html');
 const from = Number(new URLSearchParams(location.search).get('from'));
@@ -8,16 +6,26 @@ const q = document.getElementById('q');
 const main = document.getElementById('main');
 const count = document.getElementById('count');
 const toggle = document.getElementById('groups');
-const manage = document.getElementById('manage');
-const notice = document.getElementById('notice');
 let grouped = localStorage.getItem('grouped') !== 'false';   // remembered between openings
-let managing = localStorage.getItem('managing') === 'true';
 const self = await chrome.tabs.getCurrent();
-// Opened next to a grouped tab, the overview can land inside that group.
-if (self.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) await chrome.tabs.ungroup(self.id).catch(() => {});
 const images = new Map();   // page URL -> thumbnail object URL
 let cards = [];             // visible cards in order
 let selected = null;        // selected tab id
+
+const el = (tag, cls, ...kids) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...kids);
+  return e;
+};
+const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const icon = (url, size) => {
+  const i = el('img');
+  i.alt = '';
+  i.src = `/_favicon/?pageUrl=${encodeURIComponent(url)}&size=${size}`;
+  return i;
+};
+const tabCount = n => `${n} ${n === 1 ? 'tab' : 'tabs'}`;
 
 async function go(tab) {
   await chrome.tabs.update(tab.id, { active: true });
@@ -64,15 +72,8 @@ function makeSection(group, nodes) {
   return section;
 }
 
-const board = createBoard({
-  self, go,
-  refresh: () => refresh(),
-  fail: text => { notice.textContent = text; notice.hidden = false; }
-});
-
 let version = 0;
 async function render() {
-  if (managing && board.busy()) return;   // the board asks for a refresh when it is done
   const mine = ++version;
   const all = (await chrome.tabs.query({})).filter(t => !(t.url || t.pendingUrl || '').startsWith(PAGE));
   await Promise.all(all.map(async t => {
@@ -85,24 +86,10 @@ async function render() {
   const groups = new Map((await chrome.tabGroups.query({})).map(g => [g.id, g]));
   if (mine !== version) return;
 
-  toggle.hidden = managing || !groups.size;
-  manage.setAttribute('aria-pressed', managing);
-  q.placeholder = managing ? 'Search groups and tabs' : 'Search tabs';
+  toggle.hidden = !groups.size;
   toggle.setAttribute('aria-checked', grouped);
 
   const words = plain(q.value).split(/\s+/).filter(Boolean);
-
-  if (managing) {
-    const view = await board.draw(all, groups, words);
-    if (mine !== version || board.busy()) return;
-    cards = view.cards;
-    main.replaceChildren(...view.out);
-    count.textContent = view.summary;
-    if (!cards.some(c => c.tab.id === selected)) selected = words.length ? cards[0]?.tab.id : null;
-    select(selected);
-    return;
-  }
-
   const hits = all.filter(t => words.every(w => plain(`${t.title} ${t.url} ${groups.get(t.groupId)?.title ?? ''}`).includes(w)));
   // Current window first.
   const windows = [...new Set(hits.map(t => t.windowId))]
@@ -161,17 +148,9 @@ toggle.addEventListener('click', () => {
   render();
   q.focus();
 });
-manage.addEventListener('click', () => {
-  managing = !managing;
-  localStorage.setItem('managing', managing);
-  selected = null;
-  notice.hidden = true;
-  render();
-  q.focus();
-});
 q.addEventListener('input', () => { selected = null; render(); });
 addEventListener('keydown', e => {
-  if (e.isComposing || document.querySelector(':popover-open')) return;
+  if (e.isComposing) return;
   if (e.key === 'Escape') {
     e.preventDefault();
     if (q.value) { q.value = ''; selected = null; render(); } else leave();
@@ -189,7 +168,6 @@ let timer;
 const refresh = () => { clearTimeout(timer); timer = setTimeout(render, 80); };
 for (const ev of ['onCreated', 'onRemoved', 'onMoved', 'onAttached']) chrome.tabs[ev].addListener(refresh);
 for (const ev of ['onCreated', 'onUpdated', 'onRemoved', 'onMoved']) chrome.tabGroups[ev].addListener(refresh);
-chrome.storage.onChanged.addListener(refresh);
 chrome.tabs.onUpdated.addListener((id, info) => { if (info.title || info.url || info.favIconUrl || info.groupId !== undefined) refresh(); });
 
 // A thumbnail was (re)captured while the overview is open.

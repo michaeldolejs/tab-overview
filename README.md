@@ -10,18 +10,6 @@ A Chrome extension that shows all your open tabs as a grid of thumbnails, like S
 - Tab groups keep their name, color and order. Search matches group names too. The Groups switch turns the grouping off and on.
 - Tabs are grouped by window when more than one is open.
 
-## Manage groups
-
-The Manage groups button shows every open tab group as a compact card, across all windows.
-
-- Click a name to rename the group, click the dot to change its color.
-- Drag tabs between groups, out of a group, or onto the empty card to make a new group. `Cmd`-click picks several tabs to drag at once.
-- Drag a group by its handle to reorder it.
-- The ⋯ menu collapses, ungroups or closes a group, or moves it to this window.
-- "Close and keep for later" closes the tabs and lists the group under Closed groups, where you can open it again.
-
-Chrome does not show extensions its own saved groups while they are closed. Open such a group once and it appears here. Closed groups are stored locally on each computer; removing the extension deletes them.
-
 ## Install
 
 `chrome://extensions` → turn on Developer mode → Load unpacked → select this folder.
